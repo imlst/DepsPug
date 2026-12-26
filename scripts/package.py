@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 META = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
 LOCK = json.loads((ROOT / "package-lock.json").read_text(encoding="utf-8"))
 SCHEMA = "http://schemas.microsoft.com/developer/vsx-schema/2011"
+SCREENSHOTS = "assets/screenshots/"
+RAW_URL = "https://raw.githubusercontent.com/imlst/DepsPug/main/"
 ET.register_namespace("", SCHEMA)
 
 
@@ -21,7 +23,21 @@ def manifest():
     )
     header.find("{*}DisplayName").text = META["displayName"]
     header.find("{*}Description").text = META["description"]
+    header.find("{*}Tags").text = ",".join(META["keywords"])
     header.find("{*}Categories").text = ",".join(META["categories"])
+    properties = header.find("{*}Properties")
+    repository = META["repository"]["url"].removesuffix(".git")
+    for key, value in {
+        "Links.Source": repository,
+        "Links.GitHub": repository,
+        "Links.Getstarted": META["homepage"],
+        "Links.Learn": META["homepage"],
+        "Links.Support": META["bugs"]["url"],
+        "Branding.Color": META["galleryBanner"]["color"],
+        "Branding.Theme": META["galleryBanner"]["theme"],
+    }.items():
+        ET.SubElement(properties, f"{{{SCHEMA}}}Property",
+                      Id="Microsoft.VisualStudio.Services." + key, Value=value)
     header.find(".//{*}Property[@Id='Microsoft.VisualStudio.Code.Engine']").set(
         "Value", META["engines"]["vscode"]
     )
@@ -33,7 +49,7 @@ def manifest():
 
 def collect():
     # Keep tests, editor settings and developer tools out of the VSIX.
-    files = [ROOT / "package.json", ROOT / "README.md", ROOT / "LICENSE"]
+    files = [ROOT / "package.json", ROOT / "README.md", ROOT / "CHANGELOG.md", ROOT / "LICENSE"]
     for folder in ("assets", "src"):
         files.extend((ROOT / folder).rglob("*"))
     for name, info in LOCK["packages"].items():
@@ -45,7 +61,8 @@ def collect():
             sys.exit(f"Missing or mismatched {name}. Run npm ci first.")
         files.extend(f for f in directory.rglob("*") if "node_modules" not in f.relative_to(directory).parts)
     return {"extension/" + p.relative_to(ROOT).as_posix(): p for p in sorted(files)
-            if p.is_file() and not p.is_symlink() and p.name != ".DS_Store"}
+            if p.is_file() and not p.is_symlink() and p.name != ".DS_Store"
+            and ROOT / SCREENSHOTS not in p.parents}
 
 
 def content_types(paths):
@@ -65,7 +82,7 @@ def content_types(paths):
 
 def main():
     files = collect()
-    for required in (META["main"], META["icon"]):
+    for required in (META["main"], META["icon"], "README.md", "CHANGELOG.md"):
         if "extension/" + Path(required).as_posix() not in files:
             sys.exit(f"Missing {required} in build. Check collect().")
     out = ROOT / "dist" / (META["name"] + "-" + META["version"] + ".vsix")
@@ -74,7 +91,14 @@ def main():
         archive.writestr("[Content_Types].xml", content_types(files))
         archive.writestr("extension.vsixmanifest", manifest())
         for name, source in files.items():
-            archive.write(source, name)
+            if name == "extension/README.md":
+                # VS Code requires HTTPS image URLs in the extension details view.
+                readme = source.read_text(encoding="utf-8")
+                for prefix in ("](", 'src="'):
+                    readme = readme.replace(prefix + SCREENSHOTS, prefix + RAW_URL + SCREENSHOTS)
+                archive.writestr(name, readme)
+            else:
+                archive.write(source, name)
     with ZipFile(out) as archive:
         if archive.testzip() is not None:
             sys.exit("VSIX validation failed.")

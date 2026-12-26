@@ -65,23 +65,6 @@ class Task {
     Object.assign(this, { definition, scope, name, source, execution });
   }
 }
-let branchEvent;
-const gitState = {
-  HEAD: { name: "main" },
-  onDidChange(fn) {
-    branchEvent = fn;
-    return {
-      dispose() {
-        branchEvent = undefined;
-      },
-    };
-  },
-};
-const gitApi = {
-  repositories: [{ state: gitState }],
-  onDidOpenRepository: () => ({ dispose: idle }),
-  onDidCloseRepository: () => ({ dispose: idle }),
-};
 const status = {
   show() {
     this.visible = true;
@@ -91,11 +74,6 @@ const status = {
   },
 };
 const vscode = {
-  extensions: {
-    getExtension: () => ({
-      activate: async () => ({ enabled: true, getAPI: () => gitApi }),
-    }),
-  },
   StatusBarAlignment: { Right: 1 },
   ShellQuoting: { Strong: 1 },
   workspace: {
@@ -396,9 +374,11 @@ const wait = () => new Promise((r) => setTimeout(r, 950));
     },
   });
   write("yarn.lock", "");
-  gitState.HEAD = { name: "feature/test" };
-  branchEvent();
+  const previousPromptCount = prompts.length;
+  change(files[1]);
   await wait();
+  assert.equal(prompts.length, previousPromptCount + 1);
+  assert.equal(parse(prompts.at(-1))[1].text, "yarn install");
   assert.match(status.text, /DepsPug \(3\)/);
   pickIndex = 0;
   await commands[status.command]();
@@ -474,7 +454,7 @@ const wait = () => new Promise((r) => setTimeout(r, 950));
   await wait();
   assert.equal(status.visible, false);
   console.log(
-    "PASS: branch switch, status navigation, single-package tasks, stale action",
+    "PASS: manifest change notification, status navigation, single-package tasks, stale action",
   );
   write(".pnp.cjs", "");
   assert.equal(await check.project(root), undefined);

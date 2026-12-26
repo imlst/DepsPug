@@ -4,7 +4,6 @@ const path = require("node:path");
 const fs = require("node:fs/promises");
 const { randomUUID } = require("node:crypto");
 const { project, included, resolver, inspect } = require("./check");
-const { watchBranches } = require("./git");
 const { managers, canInstallOne, singleInstall } = require("./packageManager");
 const label = "DepsPug";
 const action = "depspug.install";
@@ -369,7 +368,6 @@ function activate(context) {
   keep(
     diagnostics,
     status,
-    watchBranches(v, refresh),
     watcher,
     {
       dispose() {

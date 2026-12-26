@@ -1,9 +1,13 @@
 {
   "name": "depspug",
-  "displayName": "DepsPug – Dependencies Check",
-  "description": "VS Code extension that highlights missing dependencies and version mismatches in package.json for npm and Yarn projects, including monorepos with workspaces.",
-  "version": "1.2.0",
+  "displayName": "DepsPug – Dependency Checker",
+  "description": "Get notified about missing dependencies and version mismatches in package.json. Install from the notification or use Quick Fix. Supports npm, Yarn and monorepos.",
+  "version": "1.3.0",
   "icon": "assets/icon.png",
+  "galleryBanner": {
+    "color": "#14243D",
+    "theme": "dark"
+  },
   "publisher": "imlst",
   "repository": {
     "type": "git",
@@ -20,7 +24,26 @@
     "node": "22 || 24"
   },
   "categories": [
-    "Linters"
+    "Linters",
+    "Other"
+  ],
+  "keywords": [
+    "dependencies",
+    "dependency checker",
+    "missing dependencies",
+    "package.json",
+    "node_modules",
+    "npm",
+    "yarn",
+    "npm install",
+    "yarn install",
+    "monorepo",
+    "workspaces",
+    "version mismatch",
+    "semver",
+    "quick fix",
+    "nodejs",
+    "devDependencies"
   ],
   "main": "./src/extension.js",
   "activationEvents": [
@@ -42,7 +65,7 @@
       }
     ],
     "configuration": {
-      "title": "DepsPug – Dependencies Check",
+      "title": "DepsPug – Dependency Checker",
       "properties": {
         "depspug.packageManager": {
           "type": "string",

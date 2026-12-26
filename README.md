@@ -1,25 +1,46 @@
-# DepsPug – Dependencies Check
+# <img src="https://raw.githubusercontent.com/imlst/DepsPug/main/assets/icon.png" width="60" height="60" align="center" alt=""> DepsPug – Dependency Checker
 
 [![CI](https://github.com/imlst/DepsPug/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/imlst/DepsPug/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/imlst/DepsPug)](https://github.com/imlst/DepsPug/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/imlst/DepsPug/blob/main/LICENSE)
 
-DepsPug checks installed dependencies against `package.json` and highlights missing packages and version mismatches in VS Code. It supports standalone projects and monorepos using **npm Workspaces** or **Yarn Workspaces**.
+**Switched branches and forgot to run `npm install` or `yarn install`?** DepsPug shows a VS Code notification when packages are missing or installed versions don’t match `package.json`. It works with npm and Yarn, including monorepos.
 
-### Features
+In the **Update dependencies** notification, click **package.json** to jump to the first issue or **npm install** / **yarn install** to install dependencies at the project root. DepsPug only runs an install when you ask.
 
-- Check `dependencies` and `devDependencies` against local and shared `node_modules` directories.
-- Run checks automatically when VS Code starts, a `package.json` changes, the window regains focus, or the built-in Git extension detects a branch switch.
-- Jump from a notification to the affected dependency. If several manifests have issues, select a `package.json` by path.
-- Run `npm install` or `yarn install` at the project root from a notification or a Quick Fix.
+<img src="assets/screenshots/standalone.png" width="600" alt="DepsPug highlights a React version mismatch and offers links to package.json and npm install">
 
-### Status bar
+## Install a single package with Quick Fix
 
-The status bar shows when DepsPug is checking or installing dependencies. If any issues remain, click the count and select a package to open the corresponding line in `package.json`. The indicator disappears when all issues are resolved. It works even when notifications are disabled.
+Save `package.json`, place the cursor on an underlined version and press `⌘.` on macOS or `Ctrl+.` on Windows and Linux. Choose **Install name@version** to target one package or **Run npm install** / **Run yarn install** for the whole project.
 
-### Install a single package
+<img src="assets/screenshots/quick-fix.png" width="600" alt="Quick Fix offers to install vite@^7.0.0 or run npm install for the whole project">
 
-Save `package.json`, place the cursor on an underlined version, and open Quick Fix (`⌘.` on macOS or `Ctrl+.` on Windows and Linux). Select **Install name@version**. This action supports exact versions and semver ranges. For local links and protocols such as `workspace:`, use the project-wide install action.
+## One notification for multiple workspaces
+
+In **npm Workspaces** and **Yarn Workspaces**, DepsPug checks both local and shared `node_modules` directories. The number next to **package.json** counts affected files. In this example, click **package.json (2)** to choose between `lib/package.json` and `sandbox/package.json`.
+
+<img src="assets/screenshots/monorepo.png" width="600" alt="VS Code shows the lib and sandbox manifests side by side with one DepsPug notification for both files">
+
+## Review issues from the status bar
+
+Click the **DepsPug** issue count and select a package to open its line in `package.json`. The status bar shows progress during checks and installs, then clears once all issues are resolved. It still works with automatic notifications turned off.
+
+<img src="assets/screenshots/dependency-issues.png" width="600" alt="The DepsPug status bar menu lists a missing package and three version mismatches across two workspaces">
+
+## Getting started
+
+1. If installing manually, download the `.vsix` from the [latest GitHub release](https://github.com/imlst/DepsPug/releases/latest) and run **Extensions: Install from VSIX…** in VS Code.
+2. Open a trusted npm or Yarn project with a root `package.json`. DepsPug automatically checks `dependencies` and `devDependencies` against `node_modules`.
+3. To check again at any time, run **DepsPug: Check Dependencies** from the Command Palette.
+
+DepsPug rechecks when VS Code regains focus or reports changes to `package.json` or lockfiles, including changes made by Git. Automatic notifications appear only when the issues change.
+
+## How installs work
+
+### Single-package installs
+
+Quick Fix supports exact versions and semver ranges. For local links and protocols such as `workspace:`, use the project-wide install action.
 
 DepsPug rechecks the dependency before running the command in the directory containing the selected manifest.
 
@@ -33,26 +54,28 @@ The command targets one package. The package manager may also install related de
 
 DepsPug checks the `depspug.packageManager` setting for each VS Code workspace folder. In `auto` mode, it first reads the `packageManager` field in the root `package.json`, such as `npm@10.8.2` or `yarn@4.0.0`. If the field is absent, DepsPug checks the project root for lockfiles.
 
-| Files | Action |
-| --- | --- |
-| `package-lock.json` or `npm-shrinkwrap.json` | `npm install` |
-| `yarn.lock` | `yarn install` |
-| Lockfiles for both managers or neither | Choose a manager when you click **Install dependencies** |
+| Files                                        | Action                                                   |
+| -------------------------------------------- | -------------------------------------------------------- |
+| `package-lock.json` or `npm-shrinkwrap.json` | `npm install`                                            |
+| `yarn.lock`                                  | `yarn install`                                           |
+| Lockfiles for both managers or neither       | Choose a manager when you click **Install dependencies** |
 
 DepsPug remembers your choice for each folder in the current workspace. It saves separate choices for conflicting and missing lockfiles. An explicit package manager or a lockfile that identifies a single manager takes precedence over a saved choice. To override detection, set the folder preference to `npm` or `yarn`. Installation starts only when you request it.
 
-### Settings
+## Settings
 
-| Setting | Description |
-| --- | --- |
-| `depspug.packageManager` | Choose `auto` (default), `npm`, or `yarn`. |
-| `depspug.notify` | Show or hide notifications when dependency issues change. |
-| `depspug.ignore` | Exclude matching `package.json` paths relative to the project root. |
+| Setting                  | Description                                                         |
+| ------------------------ | ------------------------------------------------------------------- |
+| `depspug.packageManager` | Choose `auto` (default), `npm`, or `yarn`.                          |
+| `depspug.notify`         | Show or hide notifications when dependency issues change.           |
+| `depspug.ignore`         | Exclude matching `package.json` paths relative to the project root. |
 
-### Requirements
+## Requirements
 
 - Use VS Code 1.101 or later. The extension runs on the Node.js runtime bundled with VS Code.
 - Open a trusted folder with a `package.json` at its root.
 - Use a project that installs dependencies in `node_modules`. Yarn Plug’n’Play is unsupported.
 - To install dependencies, make sure `npm` or `yarn` is available in the VS Code terminal.
 - In `auto` mode, DepsPug skips projects that declare an unsupported package manager. It also skips projects with pnpm or Bun lockfiles when the `packageManager` field is absent.
+
+[Release notes](https://github.com/imlst/DepsPug/releases) · [Report an issue](https://github.com/imlst/DepsPug/issues)

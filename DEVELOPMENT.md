@@ -11,17 +11,17 @@ Open the project root in VS Code. The extension uses JavaScript (CommonJS). Run 
 
 ## Project structure
 
-| File | Purpose |
-| --- | --- |
-| `src/extension.js` | Activation, events, diagnostics, notifications, file selection, Quick Fix actions, and npm or Yarn tasks |
-| `src/git.js` | Branch change detection through the built-in Git extension API |
-| `src/packageManager.js` | Package manager detection and command preparation for single-package installs |
-| `src/check.js` | Package resolution, workspace filtering, version checks, and diagnostic ranges |
-| `package.json` | Extension version, settings, commands, dependencies, and npm scripts |
-| `assets/icon.png` | Icon shown in the Extensions view |
-| `README.md` | Extension documentation displayed in VS Code |
-| `test/extension.test.cjs` | Tests using a temporary monorepo and a mock VS Code API |
-| `scripts/package.py` | VSIX build script using `scripts/template.vsixmanifest` |
+| File                      | Purpose                                                                                                  |
+| ------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `src/extension.js`        | Activation, events, diagnostics, notifications, file selection, Quick Fix actions, and npm or Yarn tasks |
+| `src/packageManager.js`   | Package manager detection and command preparation for single-package installs                            |
+| `src/check.js`            | Package resolution, workspace filtering, version checks, and diagnostic ranges                           |
+| `package.json`            | Extension version, settings, commands, dependencies, and npm scripts                                     |
+| `assets/icon.png`         | Icon shown in the Extensions view                                                                        |
+| `README.md`               | Extension documentation displayed in VS Code                                                             |
+| `CHANGELOG.md`            | Release notes displayed in the extension’s Changelog tab                                                 |
+| `test/extension.test.cjs` | Tests using a temporary monorepo and a mock VS Code API                                                  |
+| `scripts/package.py`      | VSIX build script using `scripts/template.vsixmanifest`                                                  |
 
 ## Testing and packaging
 
@@ -46,4 +46,6 @@ npm test
 npm run package
 ```
 
-The build reads the version from `package.json` and packages `assets/`, `src/`, the README, the license, the extension manifest, and runtime dependencies. If you add another source directory, include it in the build script’s `collect()` function.
+Update `CHANGELOG.md` for the release. The build reads the version, keywords, categories, links and gallery banner from `package.json`. It packages the icon, `src/`, the README, the changelog, the license, the extension manifest and runtime dependencies. If you add another source directory, include it in the build script’s `collect()` function.
+
+Use relative paths under `assets/screenshots/` in the README. The build replaces them with HTTPS links to the files on GitHub and omits the screenshots from the VSIX. Push the images to `main` before releasing the extension.
