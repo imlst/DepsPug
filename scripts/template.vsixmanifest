@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
 <Metadata>
-<Identity Language="en-US" Id="depspug" Version="1.3.0" Publisher="imlst" />
+<Identity Language="en-US" Id="depspug" Version="1.3.1" Publisher="imlst" />
 <DisplayName/>
 <Description xml:space="preserve"/>
 <Tags/>
 <License>extension/LICENSE</License>
 <Categories/>
+<GalleryFlags>Public</GalleryFlags>
 <Properties>
 <Property Id="Microsoft.VisualStudio.Code.Engine" Value="^1.101.0" />
 <Property Id="Microsoft.VisualStudio.Code.ExtensionKind" Value="workspace" />

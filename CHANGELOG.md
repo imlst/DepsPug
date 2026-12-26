@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+- Fixed the VSIX manifest so DepsPug is listed publicly in VS Code Marketplace.
+
 ## 1.3.0
 
 - DepsPug now relies on file changes and window focus to recheck dependencies after Git operations. Switching branches alone no longer triggers a check through the VS Code Git extension.
