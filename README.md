@@ -1,5 +1,9 @@
 # DepsPug – Dependencies Check
 
+[![CI](https://github.com/imlst/DepsPug/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/imlst/DepsPug/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/imlst/DepsPug)](https://github.com/imlst/DepsPug/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/imlst/DepsPug/blob/main/LICENSE)
+
 DepsPug checks installed dependencies against `package.json` and highlights missing packages and version mismatches in VS Code. It supports standalone projects and monorepos using **npm Workspaces** or **Yarn Workspaces**.
 
 ### Features
