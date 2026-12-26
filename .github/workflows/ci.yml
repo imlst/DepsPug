@@ -1,0 +1,38 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: npm ci --no-audit
+      - run: npm audit --audit-level=moderate
+      - run: npm test
+      - run: npm run package
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22.15.1"
+      - name: Test compatibility with the VS Code 1.101 runtime
+        run: node test/extension.test.cjs
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: depspug-vsix
+          path: dist/*.vsix
+          if-no-files-found: error

@@ -1,0 +1,88 @@
+{
+  "name": "depspug",
+  "displayName": "DepsPug – Dependencies Check",
+  "description": "VS Code extension that highlights missing dependencies and version mismatches in package.json for npm and Yarn projects, including monorepos with workspaces.",
+  "version": "1.2.0",
+  "icon": "assets/icon.png",
+  "publisher": "imlst",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/imlst/DepsPug.git"
+  },
+  "homepage": "https://github.com/imlst/DepsPug#readme",
+  "bugs": {
+    "url": "https://github.com/imlst/DepsPug/issues"
+  },
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "vscode": "^1.101.0",
+    "node": "22 || 24"
+  },
+  "categories": [
+    "Linters"
+  ],
+  "main": "./src/extension.js",
+  "activationEvents": [
+    "workspaceContains:package.json"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "depspug.check",
+        "title": "DepsPug: Check Dependencies"
+      }
+    ],
+    "configuration": {
+      "title": "DepsPug – Dependencies Check",
+      "properties": {
+        "depspug.packageManager": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "npm",
+            "yarn"
+          ],
+          "default": "auto",
+          "scope": "resource",
+          "description": "Choose npm or Yarn for this folder. Auto checks packageManager and lock files, then asks before installing if needed."
+        },
+        "depspug.notify": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show an install prompt when dependency issues change."
+        },
+        "depspug.ignore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "**/dist/**",
+            "**/build/**",
+            "**/.nuxt/**",
+            "**/.next/**",
+            "**/coverage/**"
+          ],
+          "description": "Ignore matching package.json paths relative to the project root."
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "minimatch": "11.0.27",
+    "semver": "7.8.6"
+  },
+  "scripts": {
+    "test": "node test/extension.test.cjs",
+    "package": "python3 scripts/package.py"
+  }
+}
